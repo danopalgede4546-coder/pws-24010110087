@@ -3,47 +3,49 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreCityRequest;
+use App\Http\Requests\UpdateCityRequest;
+use App\Http\Resources\CityResource;
+use App\Models\City;
+use App\Models\Province;
 
 class CityController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        return CityResource::collection(City::orderBy('code')->paginate(10));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function byProvince(Province $province)
     {
-        //
+        return CityResource::collection($province->cities()->orderBy('code')->paginate(10));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function store(StoreCityRequest $request)
     {
-        //
+        $city = City::create($request->validated());
+
+        return (new CityResource($city))->response()->setStatusCode(201);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function show(City $city)
     {
-        //
+        return new CityResource($city->load('province'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function update(UpdateCityRequest $request, City $city)
     {
-        //
+        $city->update($request->validated());
+
+        return new CityResource($city);
+    }
+
+    public function destroy(City $city)
+    {
+        abort_if($city->districts()->exists(), 409, 'City still has districts.');
+
+        $city->delete();
+
+        return response()->noContent();
     }
 }

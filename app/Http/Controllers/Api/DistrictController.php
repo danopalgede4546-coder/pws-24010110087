@@ -3,47 +3,47 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreDistrictRequest;
+use App\Http\Requests\UpdateDistrictRequest;
+use App\Http\Resources\DistrictResource;
+use App\Models\City;
+use App\Models\District;
 
 class DistrictController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        return DistrictResource::collection(District::orderBy('code')->paginate(10));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function byCity(City $city)
     {
-        //
+        return DistrictResource::collection($city->districts()->orderBy('code')->paginate(10));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function store(StoreDistrictRequest $request)
     {
-        //
+        $district = District::create($request->validated());
+
+        return (new DistrictResource($district))->response()->setStatusCode(201);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function show(District $district)
     {
-        //
+        return new DistrictResource($district->load('city'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function update(UpdateDistrictRequest $request, District $district)
     {
-        //
+        $district->update($request->validated());
+
+        return new DistrictResource($district);
+    }
+
+    public function destroy(District $district)
+    {
+        $district->delete();
+
+        return response()->noContent();
     }
 }
