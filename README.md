@@ -1,4 +1,4 @@
-# Tugas 1 & 2 Pemrograman Web Service
+# Tugas Pemrograman Web Service
 
 - Nama: Lalu danoval anshori
 - NIM: 24010110087
@@ -21,6 +21,7 @@ Dua digit terakhir NIM = 87
 | POST | /api/cities | Tambah kota |
 | PUT/PATCH | /api/cities/{city} | Ubah kota |
 | DELETE | /api/cities/{city} | Hapus kota |
+| POST | /api/cities/{id}/restore | Pulihkan kota (admin) |
 
 ## Endpoint District
 
@@ -32,3 +33,27 @@ Dua digit terakhir NIM = 87
 | POST | /api/districts | Tambah kecamatan |
 | PUT/PATCH | /api/districts/{district} | Ubah kecamatan |
 | DELETE | /api/districts/{district} | Hapus kecamatan |
+| POST | /api/districts/{id}/restore | Pulihkan kecamatan (admin) |
+
+## Tugas 3: JWT dan Hak Akses
+
+| Endpoint | Tanpa token | user | operator | admin |
+|---|---|---|---|---|
+| GET provinces, cities, districts | 401 | 200 | 200 | 200 |
+| POST, PUT, PATCH, DELETE /api/provinces | 401 | 403 | 403 | Boleh |
+| POST, PUT, PATCH, DELETE /api/cities dan /api/districts | 401 | 403 | Boleh | Boleh |
+| POST restore city dan district | 401 | 403 | 403 | Boleh |
+
+### Format respons restore (sesuai spesifikasi soal)
+
+Berhasil (200):
+
+```json
+{ "data": { "id": 6, "province_id": 1, "code": "99.99", "name": "Kota Uji" } }
+```
+
+Ditolak (409):
+
+```json
+{ "message": "Province is deleted." }
+```
